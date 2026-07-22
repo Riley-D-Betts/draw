@@ -173,7 +173,7 @@ export class PaintEngine {
     const bmp = await createImageBitmap(blob)
     this.pctx.clearRect(0, 0, CANVAS_W, CANVAS_H)
     this.pctx.drawImage(bmp, 0, 0)
-    bmp.close()
+    bmp.close?.()
   }
 
   async undo() {

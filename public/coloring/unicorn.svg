@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <rect x="0" y="0" width="1000" height="750" fill="#ffffff"/>
+  <g fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- sun -->
+    <circle cx="110" cy="112" r="52" stroke-width="10"/>
+    <path stroke-width="10" d="M 162 97 L 206 112 L 162 127 Z"/>
+    <path stroke-width="10" d="M 157 138 L 178 180 L 136 159 Z"/>
+    <path stroke-width="10" d="M 125 164 L 110 208 L 95 164 Z"/>
+    <path stroke-width="10" d="M 84 159 L 42 180 L 63 138 Z"/>
+    <path stroke-width="10" d="M 58 127 L 14 112 L 58 97 Z"/>
+    <path stroke-width="10" d="M 63 86 L 42 44 L 84 65 Z"/>
+    <path stroke-width="10" d="M 95 60 L 110 16 L 125 60 Z"/>
+    <path stroke-width="10" d="M 136 65 L 178 44 L 157 86 Z"/>
+
+    <!-- cloud -->
+    <path stroke-width="10" d="M 770 135 Q 730 130 735 95 Q 740 65 775 65 Q 785 30 830 35 Q 860 10 895 35 Q 940 25 945 70 Q 980 75 975 105 Q 970 135 935 135 Z"/>
+
+    <!-- stars -->
+    <path stroke-width="10" d="M 915 265 Q 923 299 965 315 Q 923 331 915 365 Q 907 331 865 315 Q 907 299 915 265 Z"/>
+    <path stroke-width="10" d="M 130 515 Q 137 545 175 560 Q 137 575 130 605 Q 123 575 85 560 Q 123 545 130 515 Z"/>
+
+    <!-- mane: one flowing shape with wavy sections -->
+    <path d="M 545 215 Q 685 85 730 215 Q 850 250 770 360 Q 890 430 790 510 Q 850 630 700 690 Q 630 665 618 640 Q 585 500 575 380 Q 562 280 545 215 Z"/>
+    <path stroke-width="10" d="M 727 218 Q 645 268 548 262"/>
+    <path stroke-width="10" d="M 767 362 Q 690 405 568 392"/>
+    <path stroke-width="10" d="M 787 512 Q 705 550 588 528"/>
+
+    <!-- head and neck -->
+    <path stroke-width="13" d="M 430 165 C 350 175 290 225 265 290 C 245 340 215 350 200 385 C 185 425 195 465 235 480 C 275 495 320 490 350 470 C 375 505 385 580 390 680 C 440 712 560 700 618 640 Q 585 500 575 380 Q 562 280 545 215 C 535 190 495 170 430 165 Z"/>
+
+    <!-- horn with spiral lines -->
+    <path d="M 348 195 Q 360 110 393 32 Q 435 105 468 168 Q 405 185 348 195 Z"/>
+    <path stroke-width="10" d="M 348 152 Q 405 130 460 145"/>
+    <path stroke-width="10" d="M 361 108 Q 400 88 440 100"/>
+
+    <!-- ears -->
+    <path d="M 272 262 Q 274 140 320 146 Q 338 184 320 226 Q 296 250 272 262 Z"/>
+    <path d="M 470 190 Q 480 95 532 110 Q 550 160 520 200 Q 492 196 470 190 Z"/>
+
+    <!-- eye with lashes -->
+    <circle cx="395" cy="330" r="45" stroke-width="10"/>
+    <circle cx="400" cy="336" r="15" fill="#000000" stroke="none"/>
+    <path stroke-width="9" d="M 362 295 L 340 272"/>
+    <path stroke-width="9" d="M 384 288 L 373 260"/>
+    <path stroke-width="9" d="M 410 285 L 413 257"/>
+
+    <!-- nostril and smile -->
+    <ellipse cx="243" cy="424" rx="9" ry="13" fill="#000000" stroke="none"/>
+    <path stroke-width="10" d="M 228 448 Q 262 474 308 460"/>
+  </g>
+</svg>
