@@ -1,0 +1,203 @@
+:root {
+  --bg: #fdf3e3;
+  --bg-2: #ffe9f2;
+  --ink: #4a3b6b;
+  --ink-soft: #8a7ba8;
+  --purple: #6c5ce7;
+  --pink: #ff7eb3;
+  --yellow: #ffd166;
+  --teal: #06d6a0;
+  --red: #ff6b6b;
+  --card: #ffffff;
+  --line: #efe2d0;
+  --shadow: 0 5px 0 rgba(74, 59, 107, 0.14);
+  --shadow-press: 0 2px 0 rgba(74, 59, 107, 0.14);
+  --radius: 22px;
+  --font:
+    "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Marker Felt", "Segoe Print",
+    "Trebuchet MS", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#__nuxt {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* ---------- shared building blocks ---------- */
+
+.big-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0.6rem 1.4rem;
+  border-radius: var(--radius);
+  background: var(--purple);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.big-btn:active {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-press);
+}
+
+.big-btn:disabled {
+  filter: grayscale(0.7) opacity(0.5);
+  cursor: default;
+}
+
+.big-btn.secondary {
+  background: #fff;
+  color: var(--ink);
+  border: 3px solid var(--line);
+}
+
+.big-btn.danger {
+  background: var(--red);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: #fff;
+  border: 3px solid var(--line);
+  font-size: 1.6rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.icon-btn:active {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-press);
+}
+
+.icon-btn:disabled {
+  filter: grayscale(0.8) opacity(0.45);
+  cursor: default;
+}
+
+/* ---------- modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(74, 59, 107, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.modal-card {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 1.5rem;
+  max-width: min(680px, 96vw);
+  max-height: 92dvh;
+  overflow: auto;
+  box-shadow: 0 12px 40px rgba(74, 59, 107, 0.35);
+  animation: modal-pop 0.18s ease-out;
+}
+
+@keyframes modal-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-title {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  margin-top: 1.2rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.15rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: toast-in 0.25s ease-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}

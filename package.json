@@ -1,0 +1,21 @@
+{
+  "name": "kids-drawing-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "start": "node .output/server/index.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "nuxt": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "playwright-core": "^1.54.0",
+    "typescript": "~5.9.0",
+    "vue-tsc": "^3.3.7"
+  }
+}

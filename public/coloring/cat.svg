@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <rect x="0" y="0" width="1000" height="750" fill="#ffffff"/>
+
+  <g stroke="#000000" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- sun -->
+    <circle cx="125" cy="115" r="62"/>
+    <path d="M 196 95 L 231 115 L 196 135 Z"/>
+    <path d="M 190 151 L 200 190 L 161 180 Z"/>
+    <path d="M 145 186 L 125 221 L 105 186 Z"/>
+    <path d="M 89 180 L 50 190 L 60 151 Z"/>
+    <path d="M 54 135 L 19 115 L 54 95 Z"/>
+    <path d="M 60 79 L 50 40 L 89 50 Z"/>
+    <path d="M 105 44 L 125 9 L 145 44 Z"/>
+    <path d="M 161 50 L 200 40 L 190 79 Z"/>
+    <!-- cloud -->
+    <path d="M 735 150 L 925 150 A 35 35 0 0 0 895 95 A 50 50 0 0 0 800 80 A 50 50 0 0 0 735 150 Z"/>
+    <!-- grass mounds -->
+    <path d="M 55 730 A 85 55 0 0 1 225 730 Z"/>
+    <path d="M 810 730 A 70 50 0 0 1 950 730 Z"/>
+  </g>
+
+  <g stroke="#000000" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- tail: curled band -->
+    <path d="M 634 660 C 720 692, 800 685, 850 605 A 95 95 0 1 0 755 510 A 28 28 0 0 0 810 510 A 40 40 0 1 1 850 550 C 830 585, 745 608, 670 602 Q 656 633 634 660 Z"/>
+    <!-- body -->
+    <ellipse cx="480" cy="555" rx="200" ry="165"/>
+    <!-- belly -->
+    <ellipse cx="480" cy="585" rx="95" ry="85"/>
+    <!-- paws -->
+    <ellipse cx="390" cy="700" rx="56" ry="36"/>
+    <ellipse cx="570" cy="700" rx="56" ry="36"/>
+    <!-- ears -->
+    <path d="M 335 190 L 420 110 L 322 28 Z"/>
+    <path d="M 625 190 L 540 110 L 638 28 Z"/>
+    <!-- head -->
+    <circle cx="480" cy="260" r="170"/>
+  </g>
+
+  <g stroke="#000000" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- eyes -->
+    <circle cx="410" cy="240" r="30"/>
+    <circle cx="550" cy="240" r="30"/>
+    <!-- nose -->
+    <path d="M 452 292 L 508 292 L 480 330 Z"/>
+    <!-- smile -->
+    <path d="M 480 330 C 480 358, 452 366, 430 350"/>
+    <path d="M 480 330 C 480 358, 508 366, 530 350"/>
+    <!-- whiskers -->
+    <path d="M 340 275 L 225 255"/>
+    <path d="M 345 305 L 228 305"/>
+    <path d="M 340 335 L 232 355"/>
+    <path d="M 620 275 L 735 255"/>
+    <path d="M 615 305 L 732 305"/>
+    <path d="M 620 335 L 728 355"/>
+  </g>
+
+  <!-- pupils -->
+  <circle cx="410" cy="245" r="12" fill="#000000"/>
+  <circle cx="550" cy="245" r="12" fill="#000000"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <rect x="0" y="0" width="1000" height="750" fill="#ffffff"/>
+
+  <!-- Rocket (drawn vertical, rotated to fly up-right) -->
+  <g transform="rotate(42 500 375)" stroke="#000000" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Body + nose in one closed outline -->
+    <path d="M 500 95 C 550 147 580 200 588 258 L 588 498 Q 588 520 566 520 L 434 520 Q 412 520 412 498 L 412 258 C 420 200 450 147 500 95 Z"/>
+    <!-- Seam separating nose cone from body -->
+    <path d="M 410 258 L 590 258"/>
+    <!-- Left fin -->
+    <path d="M 416 400 C 350 445 320 510 318 575 C 352 552 385 540 416 537 Z"/>
+    <!-- Right fin -->
+    <path d="M 584 400 C 650 445 680 510 682 575 C 648 552 615 540 584 537 Z"/>
+    <!-- Nozzle -->
+    <path d="M 438 512 L 562 512 L 602 590 L 398 590 Z"/>
+    <!-- Outer flame -->
+    <path d="M 424 584 C 428 648 462 696 500 730 C 538 696 572 648 576 584 Z"/>
+    <!-- Inner flame -->
+    <path d="M 466 586 C 469 620 482 648 500 668 C 518 648 531 620 534 586 Z"/>
+    <!-- Porthole window with happy face -->
+    <circle cx="500" cy="345" r="62"/>
+    <circle cx="478" cy="332" r="8" fill="#000000" stroke="none"/>
+    <circle cx="522" cy="332" r="8" fill="#000000" stroke="none"/>
+    <path d="M 474 358 Q 500 380 526 358" stroke-width="9"/>
+  </g>
+
+  <!-- Background: big star, small star, cloud -->
+  <g stroke="#000000" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 165 85 L 184 129 L 232 133 L 195 165 L 206 212 L 165 187 L 124 212 L 135 165 L 98 133 L 146 129 Z"/>
+    <path d="M 880 275 L 895 309 L 932 313 L 905 338 L 912 374 L 880 356 L 848 374 L 855 338 L 828 313 L 865 309 Z"/>
+    <path d="M 680 665 C 650 665 635 640 648 618 C 658 600 680 594 696 602 C 700 574 728 558 755 566 C 762 542 792 532 818 544 C 842 555 850 578 843 598 C 863 600 878 616 878 636 C 878 655 862 665 845 665 Z"/>
+  </g>
+</svg>

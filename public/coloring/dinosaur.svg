@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <rect x="0" y="0" width="1000" height="750" fill="#ffffff"/>
+
+  <!-- Sun -->
+  <circle cx="120" cy="112" r="58" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#000000" stroke-width="10" stroke-linecap="round" fill="none">
+    <line x1="200" y1="112" x2="228" y2="112"/>
+    <line x1="176.6" y1="168.6" x2="196.4" y2="188.4"/>
+    <line x1="120" y1="192" x2="120" y2="220"/>
+    <line x1="63.4" y1="168.6" x2="43.6" y2="188.4"/>
+    <line x1="40" y1="112" x2="14" y2="112"/>
+    <line x1="63.4" y1="55.4" x2="43.6" y2="35.6"/>
+    <line x1="120" y1="32" x2="120" y2="6"/>
+    <line x1="176.6" y1="55.4" x2="196.4" y2="35.6"/>
+  </g>
+
+  <!-- Cloud -->
+  <path d="M 335 140 A 32 32 0 0 1 365 95 A 36 36 0 0 1 430 82 A 30 30 0 0 1 480 105 A 24 24 0 0 1 500 140 Z"
+        fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Grass tufts -->
+  <path d="M 715 715 Q 717 662 735 632 Q 748 656 750 678 Q 756 640 768 615 Q 780 640 786 678 Q 790 654 804 630 Q 822 660 825 715 Z"
+        fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 855 715 Q 857 662 875 632 Q 888 656 890 678 Q 896 640 908 615 Q 920 640 926 678 Q 930 654 944 630 Q 962 660 965 715 Z"
+        fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 25 715 Q 27 668 45 640 Q 57 662 59 680 Q 65 645 76 622 Q 87 645 92 680 Q 95 662 106 652 Q 122 672 125 715 Z"
+        fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Dinosaur body outline -->
+  <path d="M 735 130
+           C 750 85 815 70 860 100
+           C 900 130 905 185 875 220
+           C 855 245 815 250 785 240
+           C 760 310 720 370 685 425
+           C 715 470 715 540 690 600
+           L 690 668
+           C 692 696 618 696 620 668
+           L 620 622
+           A 30 30 0 0 0 565 622
+           L 565 668
+           C 567 696 498 696 500 668
+           L 500 618
+           A 95 95 0 0 1 410 618
+           L 410 668
+           C 412 696 342 696 345 668
+           L 345 622
+           A 30 30 0 0 0 305 622
+           L 305 668
+           C 307 696 238 696 240 668
+           L 240 595
+           C 200 615 160 628 122 630
+           A 22 22 0 0 1 108 590
+           C 150 570 195 540 230 495
+           C 258 460 275 438 295 415
+           A 42 42 0 0 1 362 382
+           A 42 42 0 0 1 432 362
+           A 40 40 0 0 1 502 357
+           A 38 38 0 0 1 568 368
+           A 48 48 0 0 1 622 300
+           A 46 46 0 0 1 672 232
+           C 695 200 710 160 735 130
+           Z"
+        fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Face -->
+  <circle cx="800" cy="147" r="20" fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="806" cy="151" r="8" fill="#000000" stroke="none"/>
+  <path d="M 784 192 Q 818 222 854 194" fill="none" stroke="#000000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
