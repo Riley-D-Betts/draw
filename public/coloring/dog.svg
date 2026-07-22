@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <rect x="0" y="0" width="1000" height="750" fill="#ffffff"/>
+  <g stroke="#000000" fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- sun -->
+    <circle cx="130" cy="120" r="62" stroke-width="10"/>
+    <line x1="215" y1="120" x2="240" y2="120" stroke-width="9"/>
+    <line x1="45" y1="120" x2="20" y2="120" stroke-width="9"/>
+    <line x1="130" y1="205" x2="130" y2="230" stroke-width="9"/>
+    <line x1="130" y1="35" x2="130" y2="12" stroke-width="9"/>
+    <line x1="190" y1="60" x2="208" y2="42" stroke-width="9"/>
+    <line x1="70" y1="60" x2="52" y2="42" stroke-width="9"/>
+    <line x1="190" y1="180" x2="208" y2="198" stroke-width="9"/>
+    <line x1="70" y1="180" x2="52" y2="198" stroke-width="9"/>
+
+    <!-- cloud -->
+    <path d="M 740 150 Q 700 150 705 115 Q 710 85 745 88 Q 755 55 795 62 Q 815 35 855 50 Q 895 40 900 80 Q 935 85 930 120 Q 927 150 890 150 Z" stroke-width="10"/>
+
+    <!-- ground line segments -->
+    <path d="M 0 653 L 265 653" stroke-width="10"/>
+    <path d="M 675 653 L 1000 653" stroke-width="10"/>
+
+    <!-- grass mounds -->
+    <path d="M 70 656 Q 115 585 160 656 Z" stroke-width="10"/>
+    <path d="M 185 656 Q 225 600 265 656 Z" stroke-width="10"/>
+    <path d="M 900 656 Q 945 585 990 656 Z" stroke-width="10"/>
+
+    <!-- tail -->
+    <path d="M 320 549 Q 246 540 240 468 Q 238 432 274 440 Q 286 470 326 489 Z" stroke-width="10"/>
+
+    <!-- body -->
+    <path d="M 395 345 Q 470 312 545 345 Q 618 428 626 545 Q 630 650 540 650 L 405 650 Q 314 650 318 545 Q 326 428 395 345 Z" stroke-width="12"/>
+
+    <!-- front legs -->
+    <rect x="395" y="488" width="58" height="157" rx="28" stroke-width="12"/>
+    <rect x="497" y="488" width="58" height="157" rx="28" stroke-width="12"/>
+
+    <!-- hind paws -->
+    <ellipse cx="315" cy="632" rx="45" ry="22" stroke-width="10"/>
+    <ellipse cx="625" cy="632" rx="45" ry="22" stroke-width="10"/>
+
+    <!-- floppy ears -->
+    <ellipse cx="304" cy="290" rx="45" ry="105" transform="rotate(24 304 290)" stroke-width="12"/>
+    <ellipse cx="636" cy="290" rx="45" ry="105" transform="rotate(-24 636 290)" stroke-width="12"/>
+
+    <!-- head -->
+    <ellipse cx="470" cy="260" rx="150" ry="135" stroke-width="12"/>
+
+    <!-- collar -->
+    <rect x="360" y="398" width="225" height="44" rx="22" stroke-width="10"/>
+    <circle cx="472" cy="458" r="24" stroke-width="10"/>
+
+    <!-- muzzle -->
+    <ellipse cx="470" cy="322" rx="82" ry="55" stroke-width="10"/>
+    <ellipse cx="470" cy="300" rx="30" ry="22" stroke-width="10"/>
+    <path d="M 470 322 L 470 344" stroke-width="9"/>
+    <path d="M 420 342 Q 445 370 470 344 Q 495 370 520 342" stroke-width="9"/>
+
+    <!-- eyes -->
+    <circle cx="415" cy="235" r="24" stroke-width="10"/>
+    <circle cx="525" cy="235" r="24" stroke-width="10"/>
+    <circle cx="415" cy="238" r="10" fill="#000000" stroke="none"/>
+    <circle cx="525" cy="238" r="10" fill="#000000" stroke="none"/>
+
+    <!-- ball -->
+    <circle cx="810" cy="575" r="78" stroke-width="12"/>
+    <path d="M 736 550 Q 810 605 884 550" stroke-width="9"/>
+    <path d="M 738 605 Q 810 655 882 605" stroke-width="9"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+services:
+  draw:
+    build: .
+    container_name: little-artists
+    ports:
+      - "3000:3000"
+    volumes:
+      # All profiles + saved drawings live here. Back this folder up!
+      - ./data:/data
+    restart: unless-stopped

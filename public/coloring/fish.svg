@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <rect x="0" y="0" width="1000" height="750" fill="#ffffff"/>
+
+  <!-- bubbles -->
+  <circle cx="140" cy="290" r="24" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="108" cy="185" r="34" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="180" cy="90" r="46" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- seaweed left -->
+  <path d="M 75 735 C 40 660 100 620 70 545 C 55 495 125 490 132 540 C 150 610 95 645 130 735 Z" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- seaweed right -->
+  <path d="M 905 735 C 880 660 940 620 910 545 C 895 495 965 490 972 540 C 985 610 930 645 965 735 Z" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- sand mound -->
+  <path d="M 300 735 Q 470 600 640 735 Z" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- fish body -->
+  <ellipse cx="450" cy="380" rx="270" ry="160" fill="none" stroke="#000000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- tail fin (rounded lobes, ends meet body outline) -->
+  <path d="M 704 326 C 770 288 830 250 875 225 C 895 240 880 320 858 380 C 880 440 895 520 875 535 C 830 510 770 472 704 434" fill="none" stroke="#000000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- top fin (ends meet body outline) -->
+  <path d="M 365 226 C 385 132 475 108 530 145 C 550 188 550 214 544 228" fill="none" stroke="#000000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- big scale arcs -->
+  <path d="M 350 230 Q 285 380 350 530" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 460 220 Q 395 380 460 540" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 570 236 Q 505 380 570 524" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- eye -->
+  <circle cx="265" cy="320" r="34" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="270" cy="326" r="13" fill="#000000" stroke="none"/>
+
+  <!-- smile -->
+  <path d="M 214 410 Q 258 460 300 416" fill="none" stroke="#000000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

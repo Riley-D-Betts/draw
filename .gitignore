@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+dist
+.data
+data/
+*.log
+.env
+.DS_Store
+.smoke/
