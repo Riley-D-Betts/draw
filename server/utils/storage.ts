@@ -45,14 +45,21 @@ export function assertId(id: unknown, what = 'id'): string {
 }
 
 const PNG_PREFIX = 'data:image/png;base64,'
+// ~10 MB decoded — far above any real 1600×1200 drawing, low enough that a
+// runaway client can't fill the disk one request at a time.
+const MAX_DATAURL_CHARS = 14_000_000
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47])
 
 export function dataUrlToPng(dataUrl: unknown, what = 'image'): Buffer {
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith(PNG_PREFIX)) {
     throw createError({ statusCode: 400, statusMessage: `${what} must be a PNG data URL` })
   }
+  if (dataUrl.length > MAX_DATAURL_CHARS) {
+    throw createError({ statusCode: 413, statusMessage: `${what} is too large` })
+  }
   const buf = Buffer.from(dataUrl.slice(PNG_PREFIX.length), 'base64')
-  if (!buf.length) {
-    throw createError({ statusCode: 400, statusMessage: `Empty ${what}` })
+  if (!buf.length || !buf.subarray(0, 4).equals(PNG_MAGIC)) {
+    throw createError({ statusCode: 400, statusMessage: `${what} is not a valid PNG` })
   }
   return buf
 }
@@ -168,15 +175,23 @@ export async function saveDrawing(
     lineart: input.lineart,
   }
 
-  await fsp.writeFile(path.join(dir, `${id}.png`), input.composite)
-  await fsp.writeFile(path.join(dir, `${id}.paint.png`), input.paint)
+  // tmp + rename per file, meta written last: a crash mid-save can leave
+  // orphan pixels but never a gallery entry pointing at torn files.
+  await writeAtomic(path.join(dir, `${id}.png`), input.composite)
+  await writeAtomic(path.join(dir, `${id}.paint.png`), input.paint)
   if (input.line) {
-    await fsp.writeFile(path.join(dir, `${id}.line.png`), input.line)
+    await writeAtomic(path.join(dir, `${id}.line.png`), input.line)
   } else {
     await fsp.rm(path.join(dir, `${id}.line.png`), { force: true })
   }
-  await fsp.writeFile(path.join(dir, `${id}.json`), JSON.stringify(meta, null, 2))
+  await writeAtomic(path.join(dir, `${id}.json`), JSON.stringify(meta, null, 2))
   return meta
+}
+
+async function writeAtomic(file: string, data: Buffer | string): Promise<void> {
+  const tmp = `${file}.tmp`
+  await fsp.writeFile(tmp, data)
+  await fsp.rename(tmp, file)
 }
 
 export async function deleteDrawing(profileId: string, drawingId: string): Promise<void> {

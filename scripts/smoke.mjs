@@ -276,6 +276,7 @@ try {
   /* ---------- delete behind the grown-up gate ---------- */
   await page.locator('.mini[title="Gallery"]').first().click()
   await page.waitForURL('**/gallery/**')
+  await page.locator('.piece').first().waitFor()
   const before = await page.locator('.piece').count()
   if (before !== 3) fail(`expected 3 drawings before delete, got ${before}`)
   await page.locator('.piece').first().click()

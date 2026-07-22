@@ -39,13 +39,26 @@ export function floodFill(
   }
   const comp = cctx.getImageData(0, 0, w, h).data
 
+  // The line-art layer is the hard barrier: fills must stop at outlines no
+  // matter what color the paint is (a dark-painted region must stay fillable,
+  // and a fill seeded next to a black line must not tunnel through it).
+  let lineData: Uint8ClampedArray | null = null
+  if (lineCanvas) {
+    lineData = lineCanvas.getContext('2d')!.getImageData(0, 0, w, h).data
+  }
+  const lineBlocked = (p: number): boolean => {
+    if (!lineData) return false
+    const i = p * 4
+    return 0.299 * lineData[i]! + 0.587 * lineData[i + 1]! + 0.114 * lineData[i + 2]! < 100
+  }
+
+  // Tapping directly on an outline shouldn't repaint the lines.
+  if (lineBlocked(sy * w + sx)) return false
+
   const si = (sy * w + sx) * 4
   const r0 = comp[si]!
   const g0 = comp[si + 1]!
   const b0 = comp[si + 2]!
-
-  // Tapping directly on an outline shouldn't repaint the lines.
-  if (0.299 * r0 + 0.587 * g0 + 0.114 * b0 < 90) return false
 
   const [fr, fg, fb] = hexToRgb(hexColor)
   if (Math.abs(fr - r0) + Math.abs(fg - g0) + Math.abs(fb - b0) < 12) return false
@@ -54,7 +67,7 @@ export function floodFill(
   const mask = new Uint8Array(w * h)
   const matches = (x: number, y: number): boolean => {
     const p = y * w + x
-    if (mask[p]) return false
+    if (mask[p] || lineBlocked(p)) return false
     const i = p * 4
     return (
       Math.abs(comp[i]! - r0) + Math.abs(comp[i + 1]! - g0) + Math.abs(comp[i + 2]! - b0) <=
