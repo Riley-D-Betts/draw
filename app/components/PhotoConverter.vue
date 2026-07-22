@@ -12,7 +12,9 @@ const previewBox = ref<HTMLDivElement>()
 let current: HTMLCanvasElement | null = null
 
 async function onFile(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0]
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // allow re-picking the same photo
   if (!file) return
   busy.value = true
   error.value = ''

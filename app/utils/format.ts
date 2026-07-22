@@ -6,6 +6,15 @@ export function prettyDate(iso: string): string {
 
 /** Opens a hidden iframe with the image and prints it. */
 export function printImage(src: string, title = 'Drawing') {
+  // iOS Safari can't print from a hidden iframe — open the image instead so
+  // the parent can print/share from the new tab.
+  const isIOS =
+    /iP(ad|hone|od)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  if (isIOS) {
+    window.open(src, '_blank')
+    return
+  }
   const frame = document.createElement('iframe')
   frame.style.position = 'fixed'
   frame.style.right = '100%'

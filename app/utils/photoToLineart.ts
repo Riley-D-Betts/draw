@@ -23,6 +23,10 @@ export async function createLineartConverter(file: Blob): Promise<LineartConvert
   src.width = w
   src.height = h
   const sctx = src.getContext('2d', { willReadFrequently: true })!
+  // Flatten transparency onto white first — otherwise PNGs with alpha turn
+  // into garbage edges (undefined RGB under transparent pixels).
+  sctx.fillStyle = '#ffffff'
+  sctx.fillRect(0, 0, w, h)
   sctx.drawImage(bitmap, 0, 0, w, h)
   bitmap.close?.()
   const rgba = sctx.getImageData(0, 0, w, h).data

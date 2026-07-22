@@ -54,6 +54,11 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined
 type PendingAction = { kind: 'blank' | 'page' | 'photo'; page?: ColoringPage & { type: 'builtin' | 'custom' } } | { kind: 'leave'; to: string }
 const pending = ref<PendingAction | null>(null)
 let leaveApproved = false
+// Guards against async races: strokes drawn while a save uploads must stay
+// "unsaved", and a save that finishes after the kid switched pages must not
+// re-attach its old drawing id to the new page.
+let strokeEpoch = 0
+let pageGen = 0
 
 const TOOLS: { id: ToolId; icon: string; label: string }[] = [
   { id: 'brush', icon: '🖌️', label: 'Brush' },
@@ -95,9 +100,11 @@ onMounted(async () => {
     canRedo.value = r
   }
   eng.onDirty = () => {
+    strokeEpoch++
     dirty.value = true
   }
   engine.value = eng
+  window.addEventListener('beforeunload', onBeforeUnload)
 
   fitCanvas()
   resizeObserver = new ResizeObserver(fitCanvas)
@@ -115,7 +122,18 @@ onMounted(async () => {
 })
 
 let resizeObserver: ResizeObserver | undefined
-onBeforeUnmount(() => resizeObserver?.disconnect())
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('beforeunload', onBeforeUnload)
+  clearTimeout(toastTimer)
+})
+
+function onBeforeUnload(e: BeforeUnloadEvent) {
+  if (dirty.value) {
+    e.preventDefault()
+    e.returnValue = ''
+  }
+}
 
 function fitCanvas() {
   const area = areaEl.value
@@ -141,6 +159,7 @@ async function openExisting(id: string) {
   drawingId.value = meta.id
   pageTitle.value = meta.title
   lineartRef.value = meta.lineart
+  pageGen++
 }
 
 /* ---------------- pointer wiring ---------------- */
@@ -154,7 +173,9 @@ function toPoint(e: { clientX: number; clientY: number }): Point {
 }
 
 function onPointerDown(e: PointerEvent) {
-  if (!e.isPrimary || !engine.value) return
+  // Primary pointer + main button only: palms, extra fingers and right-clicks
+  // must not paint. Also ignore input while an existing drawing is loading.
+  if (!e.isPrimary || e.button !== 0 || loading.value || !engine.value) return
   e.preventDefault()
   wrapEl.value?.setPointerCapture(e.pointerId)
   if (tool.value === 'fill' || tool.value === 'stamp') sounds.pop()
@@ -164,11 +185,8 @@ function onPointerDown(e: PointerEvent) {
 function onPointerMove(e: PointerEvent) {
   if (!engine.value) return
   const events = e.getCoalescedEvents?.() ?? []
-  if (events.length) {
-    for (const ev of events) engine.value.pointerMove(toPoint(ev), e.pointerId)
-  } else {
-    engine.value.pointerMove(toPoint(e), e.pointerId)
-  }
+  const pts = (events.length ? events : [e]).map(toPoint)
+  engine.value.pointerMoveMany(pts, e.pointerId)
 }
 
 function onPointerUp(e: PointerEvent) {
@@ -226,6 +244,8 @@ async function save(): Promise<boolean> {
   const eng = engine.value
   if (!eng || saving.value) return false
   saving.value = true
+  const epoch = strokeEpoch
+  const gen = pageGen
   try {
     const meta = await $fetch<{ id: string; title: string }>(
       `/api/profiles/${profileId}/drawings`,
@@ -241,8 +261,10 @@ async function save(): Promise<boolean> {
         },
       },
     )
-    drawingId.value = meta.id
-    dirty.value = false
+    if (gen === pageGen) {
+      drawingId.value = meta.id
+      if (epoch === strokeEpoch) dirty.value = false
+    }
     sounds.success()
     showToast('Saved to your gallery! ⭐')
     return true
@@ -298,6 +320,7 @@ async function performAction(action: PendingAction) {
 }
 
 function startFresh(art: LineartRef | null, title: string | null) {
+  pageGen++
   drawingId.value = null
   lineartRef.value = art
   pageTitle.value = title
@@ -386,6 +409,7 @@ onBeforeRouteLeave((to) => {
         <div
           ref="wrapEl"
           class="canvas-wrap"
+          @contextmenu.prevent
           @pointerdown="onPointerDown"
           @pointermove="onPointerMove"
           @pointerup="onPointerUp"

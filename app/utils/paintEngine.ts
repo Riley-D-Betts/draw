@@ -149,6 +149,10 @@ export class PaintEngine {
 
   /** Fresh page: clears paint, line art and history. */
   reset() {
+    // Kill any in-flight stroke first — a live marker snapshot would
+    // resurrect the old drawing onto the fresh page.
+    this.endStroke()
+    this.vctx.clearRect(0, 0, CANVAS_W, CANVAS_H)
     this.pctx.clearRect(0, 0, CANVAS_W, CANVAS_H)
     this.clearLine()
     this.undoStack = []
@@ -216,7 +220,10 @@ export class PaintEngine {
     if (this.drawing || this.historyBusy) return
     switch (this.tool) {
       case 'fill': {
-        this.pushUndo()
+        // Snapshot first (toBlob copies the bitmap synchronously), but only
+        // commit it to history if the fill actually changed something — a
+        // no-op tap must not wipe the redo stack.
+        const snap = captureBlob(this.paint)
         const filled = floodFill(
           this.pctx,
           this.hasLine ? this.line : null,
@@ -224,10 +231,11 @@ export class PaintEngine {
           p.y,
           this.color,
         )
-        if (!filled) {
-          this.undoStack.pop()
+        if (filled) {
+          this.undoStack.push(snap)
+          if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift()
+          this.redoStack = []
           this.notifyHistory()
-        } else {
           this.onDirty()
         }
         return
@@ -262,13 +270,26 @@ export class PaintEngine {
   }
 
   pointerMove(p: Point, pointerId: number) {
-    if (!this.drawing || pointerId !== this.pointerId) return
+    this.pointerMoveMany([p], pointerId)
+  }
+
+  /** Feed a batch of coalesced points; the marker replays its stroke only
+   *  once per batch (replaying per point is quadratic and lags on tablets). */
+  pointerMoveMany(pts: Point[], pointerId: number) {
+    if (!this.drawing || pointerId !== this.pointerId || !pts.length) return
     if (this.tool === 'shape') {
-      this.renderShapePreview(this.anchor!, p)
+      this.renderShapePreview(this.anchor!, pts[pts.length - 1]!)
       return
     }
-    this.points.push(p)
-    this.strokeTo(p)
+    if (this.tool === 'marker') {
+      for (const p of pts) this.points.push(p)
+      this.markerReplay()
+      return
+    }
+    for (const p of pts) {
+      this.points.push(p)
+      this.strokeTo(p)
+    }
   }
 
   pointerUp(p: Point, pointerId: number) {
@@ -289,7 +310,11 @@ export class PaintEngine {
   pointerCancel(pointerId: number) {
     if (!this.drawing || pointerId !== this.pointerId) return
     this.vctx.clearRect(0, 0, CANVAS_W, CANVAS_H)
+    // Stroke tools have already painted pixels by now — a cancelled stroke
+    // (iOS system gesture, palm) still counts as unsaved work.
+    const painted = this.tool !== 'shape' && this.points.length > 0
     this.endStroke()
+    if (painted) this.onDirty()
   }
 
   private endStroke() {
