@@ -16,6 +16,8 @@ masterpiece is saved forever.
   - 😀 50+ emoji stamps
   - 19 big color swatches + a full color picker, 4 brush sizes
   - Undo / redo, cheerful sound effects (mutable)
+  - **Auto-save** — everything saves itself a few seconds after the last scribble and
+    before leaving the page; the ⭐ button is just for the satisfying ding
 - **A forever gallery** — drawings are saved on *your* server as plain PNG files, per
   kid, with dates. Open them years from now, download, print, or keep coloring where
   they left off. Deleting is protected by a grown-ups-only gate.
@@ -25,7 +27,8 @@ masterpiece is saved forever.
   - **Photo → coloring page**: upload any photo and it becomes line art to color, right
     in the browser — photos never leave the device
   - Drop your own SVG/PNG pages into `data/coloring-pages/` and they appear in the app
-- **Works great on tablets** — touch-first, palm-friendly, landscape or portrait.
+- **Works great on tablets and phones** — touch-first, palm-friendly; on small
+  screens the tools tuck into a scrollable strip under the canvas.
 
 ## Quick start (Docker, recommended)
 

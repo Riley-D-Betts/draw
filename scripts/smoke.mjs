@@ -161,7 +161,14 @@ try {
   ok(`flood fill painted (total ${afterFill} px)`)
   await shot('02-studio-drawn')
 
-  /* ---------- save & gallery ---------- */
+  /* ---------- auto-save (no button press) ---------- */
+  await page.locator('.big-btn.save[data-state="saved"]').waitFor({ timeout: 12000 })
+  const profs = await (await fetch(`${BASE}/api/profiles`)).json()
+  const autoSaved = await (await fetch(`${BASE}/api/profiles/${profs[0].id}/drawings`)).json()
+  if (autoSaved.length !== 1) fail(`auto-save did not create the drawing (${autoSaved.length})`)
+  ok('auto-saved without pressing the button')
+
+  /* ---------- manual save & gallery ---------- */
   await page.locator('.big-btn.save').click()
   await page.getByText('Saved to your gallery!').waitFor()
   ok('saved drawing')
@@ -263,15 +270,12 @@ try {
   await page.getByText('Saved to your gallery!').waitFor()
   ok('photo coloring page saved')
 
-  /* ---------- unsaved-changes guard ---------- */
+  /* ---------- leaving auto-flushes silently (no modal) ---------- */
   await page.locator('.tool', { hasText: 'Brush' }).click()
   await strokeAcross(0.3, 0.3, 0.4, 0.4)
   await page.locator('.icon-btn[title="All artists"]').click()
-  await page.getByText('Save this masterpiece first?').waitFor()
-  await shot('06-save-guard')
-  await page.getByRole('button', { name: 'Save it!' }).click()
   await page.waitForURL(BASE + '/')
-  ok('unsaved-changes guard saves before leaving')
+  ok('leaving auto-saves silently')
 
   /* ---------- delete behind the grown-up gate ---------- */
   await page.locator('.mini[title="Gallery"]').first().click()
