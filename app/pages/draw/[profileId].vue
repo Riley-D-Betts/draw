@@ -60,6 +60,39 @@ let leaveApproved = false
 let strokeEpoch = 0
 let pageGen = 0
 
+// Auto-save: debounce after the last change, wait out active strokes, and
+// serialize saves so a manual tap can never race the background one.
+const AUTOSAVE_DELAY = 4000
+let autosaveTimer: ReturnType<typeof setTimeout> | undefined
+let saveChain: Promise<boolean> = Promise.resolve(true)
+
+const saveState = computed(() =>
+  saving.value ? 'saving' : dirty.value ? 'dirty' : drawingId.value ? 'saved' : 'blank',
+)
+const SAVE_FACES: Record<string, [string, string]> = {
+  saving: ['💫', 'Saving…'],
+  dirty: ['⭐', 'Save'],
+  saved: ['✅', 'Saved'],
+  blank: ['⭐', 'Save'],
+}
+
+function scheduleAutosave(delay = AUTOSAVE_DELAY) {
+  clearTimeout(autosaveTimer)
+  autosaveTimer = setTimeout(() => {
+    if (engine.value?.isDrawing) {
+      scheduleAutosave(1500) // finish the stroke first
+    } else if (dirty.value) {
+      void save(false)
+    }
+  }, delay)
+}
+
+function onVisibilityChange() {
+  if (document.visibilityState === 'hidden' && dirty.value && !engine.value?.isDrawing) {
+    void save(false) // best-effort flush when the tab goes away
+  }
+}
+
 const TOOLS: { id: ToolId; icon: string; label: string }[] = [
   { id: 'brush', icon: '🖌️', label: 'Brush' },
   { id: 'marker', icon: '🖊️', label: 'Marker' },
@@ -102,13 +135,16 @@ onMounted(async () => {
   eng.onDirty = () => {
     strokeEpoch++
     dirty.value = true
+    scheduleAutosave()
   }
   engine.value = eng
   window.addEventListener('beforeunload', onBeforeUnload)
+  document.addEventListener('visibilitychange', onVisibilityChange)
 
   fitCanvas()
   resizeObserver = new ResizeObserver(fitCanvas)
   resizeObserver.observe(areaEl.value!)
+  window.addEventListener('resize', fitCanvas)
 
   const wanted = route.query.drawing
   if (typeof wanted === 'string' && wanted) {
@@ -124,8 +160,11 @@ onMounted(async () => {
 let resizeObserver: ResizeObserver | undefined
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  window.removeEventListener('resize', fitCanvas)
   window.removeEventListener('beforeunload', onBeforeUnload)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
   clearTimeout(toastTimer)
+  clearTimeout(autosaveTimer)
 })
 
 function onBeforeUnload(e: BeforeUnloadEvent) {
@@ -139,8 +178,10 @@ function fitCanvas() {
   const area = areaEl.value
   const wrap = wrapEl.value
   if (!area || !wrap) return
-  const availW = area.clientWidth - 12
-  const availH = area.clientHeight - 12
+  // Clamp to the real viewport: a transiently wide measurement (e.g. during
+  // mobile viewport setup) must never size the canvas past the screen.
+  const availW = Math.min(area.clientWidth, document.documentElement.clientWidth) - 12
+  const availH = Math.min(area.clientHeight, document.documentElement.clientHeight) - 12
   const scale = Math.min(availW / CANVAS_W, availH / CANVAS_H)
   wrap.style.width = `${Math.max(100, CANVAS_W * scale)}px`
   wrap.style.height = `${Math.max(75, CANVAS_H * scale)}px`
@@ -240,9 +281,18 @@ function showToast(msg: string) {
   toastTimer = setTimeout(() => (toast.value = ''), 2200)
 }
 
-async function save(): Promise<boolean> {
+function save(manual = false): Promise<boolean> {
+  const run = saveChain.then(() => doSave(manual))
+  saveChain = run.catch(() => false)
+  return run
+}
+
+async function doSave(manual: boolean): Promise<boolean> {
   const eng = engine.value
-  if (!eng || saving.value) return false
+  if (!eng) return false
+  // Background saves only run when there's something new; a manual tap always
+  // saves (kids like the ding).
+  if (!manual && !dirty.value) return true
   saving.value = true
   const epoch = strokeEpoch
   const gen = pageGen
@@ -265,12 +315,18 @@ async function save(): Promise<boolean> {
       drawingId.value = meta.id
       if (epoch === strokeEpoch) dirty.value = false
     }
-    sounds.success()
-    showToast('Saved to your gallery! ⭐')
+    if (manual) {
+      sounds.success()
+      showToast('Saved to your gallery! ⭐')
+    }
     return true
   } catch {
-    sounds.uhoh()
-    showToast("Uh oh — couldn't save. Try again?")
+    if (manual) {
+      sounds.uhoh()
+      showToast("Uh oh — couldn't save. Try again?")
+    } else if (gen === pageGen) {
+      scheduleAutosave(10_000) // server hiccup — quietly retry
+    }
     return false
   } finally {
     saving.value = false
@@ -279,7 +335,8 @@ async function save(): Promise<boolean> {
 
 function requestAction(action: PendingAction) {
   if (dirty.value) {
-    pending.value = action
+    // Auto-save flushes silently; the kid only sees a modal if saving FAILS.
+    void saveThen(action, false)
   } else {
     void performAction(action)
   }
@@ -335,9 +392,12 @@ function onPhotoDone(canvas: HTMLCanvasElement) {
   startFresh({ type: 'photo' }, 'My photo page')
 }
 
-async function saveThen(action: PendingAction) {
-  if (await save()) void performAction(action)
-  else pending.value = null
+async function saveThen(action: PendingAction, manual = true) {
+  if (await save(manual)) {
+    void performAction(action)
+  } else {
+    pending.value = action // couldn't save — let a human decide
+  }
 }
 
 function pickPage(page: ColoringPage & { type: 'builtin' | 'custom' }) {
@@ -347,7 +407,7 @@ function pickPage(page: ColoringPage & { type: 'builtin' | 'custom' }) {
 
 onBeforeRouteLeave((to) => {
   if (dirty.value && !leaveApproved) {
-    pending.value = { kind: 'leave', to: to.fullPath }
+    void saveThen({ kind: 'leave', to: to.fullPath }, false)
     return false
   }
 })
@@ -366,7 +426,11 @@ onBeforeRouteLeave((to) => {
 
       <span class="spacer" />
 
-      <button class="icon-btn" title="New blank page" @click="requestAction({ kind: 'blank' })">
+      <button
+        class="icon-btn hide-sm"
+        title="New blank page"
+        @click="requestAction({ kind: 'blank' })"
+      >
         📄
       </button>
       <button class="icon-btn" title="Coloring pages" @click="showPages = true">📖</button>
@@ -382,11 +446,12 @@ onBeforeRouteLeave((to) => {
 
       <button class="icon-btn" title="Undo" :disabled="!canUndo" @click="engine?.undo()">↩️</button>
       <button class="icon-btn" title="Redo" :disabled="!canRedo" @click="engine?.redo()">↪️</button>
-      <button class="icon-btn" title="Sounds on/off" @click="sounds.toggle()">
+      <button class="icon-btn hide-sm" title="Sounds on/off" @click="sounds.toggle()">
         {{ sounds.muted.value ? '🔇' : '🔊' }}
       </button>
-      <button class="big-btn save" :disabled="saving" @click="save">
-        {{ saving ? '💫' : '⭐' }} Save
+      <button class="big-btn save" :data-state="saveState" @click="save(true)">
+        <span>{{ SAVE_FACES[saveState]![0] }}</span>
+        <span class="save-word">{{ SAVE_FACES[saveState]![1] }}</span>
       </button>
     </header>
 
@@ -492,10 +557,11 @@ onBeforeRouteLeave((to) => {
 
     <div v-if="pending" class="modal-backdrop">
       <div class="modal-card confirm">
-        <h2 class="modal-title">💾 Save this masterpiece first?</h2>
+        <h2 class="modal-title">😮 Uh oh — couldn't save!</h2>
+        <p class="confirm-hint">Is the server sleeping? Your latest scribbles aren't saved yet.</p>
         <div class="modal-actions">
-          <button class="big-btn" @click="saveThen(pending!)">⭐ Save it!</button>
-          <button class="big-btn danger" @click="performAction(pending!)">Don't save</button>
+          <button class="big-btn" @click="saveThen(pending!)">🔁 Try again</button>
+          <button class="big-btn danger" @click="performAction(pending!)">Leave anyway</button>
           <button class="big-btn secondary" @click="pending = null">Keep drawing</button>
         </div>
       </div>
@@ -510,6 +576,9 @@ onBeforeRouteLeave((to) => {
   height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  /* minmax(0, …) pins the track to the viewport — otherwise the wide color
+     row's min-content blows the whole layout out past a phone screen. */
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
 }
 
@@ -551,6 +620,9 @@ onBeforeRouteLeave((to) => {
 
 .mid {
   display: flex;
+  /* Grid items default to min-size:auto — without these the oversized canvas
+     would lock the row wide and the ResizeObserver would never see a shrink. */
+  min-width: 0;
   min-height: 0;
 }
 
@@ -670,6 +742,7 @@ onBeforeRouteLeave((to) => {
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
 }
 
 .sizes {
@@ -702,6 +775,8 @@ onBeforeRouteLeave((to) => {
 
 .colors {
   display: flex;
+  flex: 1;
+  min-width: 0;
   gap: 0.35rem;
   overflow-x: auto;
   padding: 0.2rem;
@@ -743,16 +818,171 @@ onBeforeRouteLeave((to) => {
   text-align: center;
 }
 
+.confirm-hint {
+  color: var(--ink-soft);
+  text-align: center;
+  margin: 0;
+}
+
+/* ---------- phones (portrait & narrow): stack tools under the canvas ---------- */
 @media (max-width: 700px) {
+  .studio {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .bar {
+    gap: 0.3rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  .bar .icon-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.25rem;
+    border-radius: 14px;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+
+  .who {
+    width: 36px;
+    height: 36px;
+    font-size: 1.05rem;
+  }
+
+  .who-name {
+    display: none;
+  }
+
+  .save {
+    min-height: 44px;
+    font-size: 1.15rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .save .save-word {
+    display: none;
+  }
+
+  .mid {
+    flex-direction: column;
+  }
+
+  .canvas-area {
+    order: 1;
+    padding: 0.2rem;
+  }
+
+  .tools {
+    order: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.2rem 0.4rem;
+    gap: 0.3rem;
+  }
+
   .tool {
-    width: 58px;
+    width: 56px;
+    padding: 0.2rem 0.1rem;
+    border-width: 2px;
+  }
+
+  .tool-icon {
+    font-size: 1.3rem;
+  }
+
+  .tool-label {
+    font-size: 0.6rem;
+  }
+
+  .bottom {
+    padding: 0.2rem 0.4rem;
+    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+  }
+
+  .swatch {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .size-btn,
+  .shape-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .sub-hint {
+    display: none;
+  }
+
+  .big-btn.small {
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- short landscape phones: keep the side rail but slim ---------- */
+@media (max-height: 520px) and (min-width: 701px) {
+  .bar {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .bar .icon-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+  }
+
+  .who {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .who-name {
+    display: none;
+  }
+
+  .save {
+    min-height: 42px;
+    font-size: 1.05rem;
+  }
+
+  .tool {
+    width: 52px;
+    padding: 0.2rem 0.1rem;
+  }
+
+  .tool-icon {
+    font-size: 1.2rem;
   }
 
   .tool-label {
     display: none;
   }
 
-  .who-name {
+  .bottom {
+    padding: 0.15rem 0.4rem 0.3rem;
+  }
+
+  .swatch {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .size-btn,
+  .shape-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .sub-hint {
     display: none;
   }
 }

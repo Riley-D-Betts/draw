@@ -69,6 +69,11 @@ export class PaintEngine {
   onHistory: (canUndo: boolean, canRedo: boolean) => void = () => {}
   onDirty: () => void = () => {}
 
+  /** True while a stroke/shape drag is in progress (auto-save waits it out). */
+  get isDrawing(): boolean {
+    return this.drawing
+  }
+
   constructor(paint: HTMLCanvasElement, line: HTMLCanvasElement, preview: HTMLCanvasElement) {
     this.paint = paint
     this.line = line
